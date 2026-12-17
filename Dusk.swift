@@ -78,6 +78,7 @@ func nextDate(_ time: Date, _ mode: RepeatMode, after now: Date) -> Date {
         repeatMode = RepeatMode(rawValue: defaults.string(forKey:"repeat") ?? "") ?? .once
         deadline = defaults.object(forKey:"deadline") as? Date
         readPower(initial:true)
+        if CommandLine.arguments.contains("--resume-idle") { awake = false }
         if let d = deadline, d <= now { advance(d) }
         refresh()
         let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
@@ -89,7 +90,7 @@ func nextDate(_ time: Date, _ mode: RepeatMode, after now: Date) -> Date {
 
     func assertion(_ kind: String, _ enabled: Bool, _ id: inout IOPMAssertionID) {
         if enabled && id == 0 {
-            if IOPMAssertionCreateWithName(kind as CFString, 255, "Dusk session" as CFString, &id) != kIOReturnSuccess {
+            if IOPMAssertionCreateWithName(kind as CFString, 255, "Awake session" as CFString, &id) != kIOReturnSuccess {
                 error = "Couldn’t prevent sleep."
             }
         } else if !enabled && id != 0 {

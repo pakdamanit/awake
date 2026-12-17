@@ -17,7 +17,7 @@ struct Panel: View {
                 .animation(reducedMotion ? nil : .easeInOut(duration:1.15),value:p.holding)
             VStack(alignment:.leading,spacing:5) {
                 HStack {
-                    Label("DUSK",systemImage:"moon.stars.fill").tracking(1.6)
+                    Label("AWAKE",systemImage:p.holding ? "sun.max.fill" : "moon.stars.fill").tracking(1.6)
                     Text("•")
                     Label("\(p.percent)%",systemImage:p.ac ? "battery.100.bolt" : "battery.50")
                 }.font(Theme.caption)
@@ -27,7 +27,7 @@ struct Panel: View {
                 } else {
                     Text(p.blocked ? "Battery saver" : p.holding ? "Staying awake" : "Normal sleep")
                         .font(.system(size:26,weight:.bold,design:.rounded))
-                    Text(p.blocked ? "Dusk paused at 20% or less" : p.lid ? "Closed-lid mode active" : p.holding ? "Idle sleep prevented" : "Following macOS settings")
+                    Text(p.blocked ? "Awake paused at 20% or less" : p.lid ? "Closed-lid mode active" : p.holding ? "Idle sleep prevented" : "Following macOS settings")
                 }
             }.font(.callout).foregroundStyle(.white).padding(.leading,18).padding(.bottom,12)
         }.frame(height:118).clipShape(RoundedRectangle(cornerRadius:18))
@@ -140,11 +140,11 @@ struct Panel: View {
             SwitchRow("battery.25","Battery protection","Pause keep-awake at 20%",.green,Binding(get:{p.protect},set:{p.protect = $0; UserDefaults.standard.set($0,forKey:"protect"); p.readPower()}))
             SwitchRow("bolt.fill","While plugged in","Start on AC, stop on battery",.orange,Binding(get:{p.autoAC},set:{p.autoAC = $0; UserDefaults.standard.set($0,forKey:"autoAC"); p.awake = $0 && p.ac; p.refresh()}))
             SwitchRow("laptopcomputer","Closed-lid mode",p.pending ? "Waiting for permission…" : "Requires AC and admin approval",.purple,Binding(get:{p.lid || p.pending},set:{if $0 { lidPrompt = true } else { p.stopLid() }})).disabled(!p.ac && !p.lid)
-            SwitchRow("power","Launch at login","Open Dusk in the menu bar",.blue,Binding(get:{p.login},set:p.setLogin))
+            SwitchRow("power","Launch at login","Open Awake in the menu bar",.blue,Binding(get:{p.login},set:p.setLogin))
             Divider()
             HStack { Label("Toggle awake",systemImage:"cup.and.saucer"); Spacer(); Text("⌃ ⌥ ⌘ A") }
             HStack { Label("Blackout",systemImage:"display"); Spacer(); Text("⌃ ⌥ ⌘ B") }
-            HStack { Label("Open Dusk",systemImage:"moon"); Spacer(); Text("⌃ ⌥ ⌘ D") }
+            HStack { Label("Open Awake",systemImage:"moon"); Spacer(); Text("⌃ ⌥ ⌘ D") }
         }
     }
     private func confirmSleep() {
@@ -153,7 +153,7 @@ struct Panel: View {
         alert.messageText = overriding ? "Sleep is disabled. Sleep anyway?" : "Sleep this Mac?"
         var details: [String] = []
         if p.awake { details.append("Keep Awake will turn off.") }
-        if p.lid || p.pending { details.append("Dusk will stop closed-lid mode before sleeping.") }
+        if p.lid || p.pending { details.append("Awake will stop closed-lid mode before sleeping.") }
         if p.deadline != nil { details.append("Your scheduled sleep will stay set.") }
         alert.informativeText = details.joined(separator:" ")
         alert.alertStyle = overriding ? .warning : .informational
@@ -189,7 +189,7 @@ struct Panel: View {
         .alert("Keep awake with the lid closed?",isPresented:$lidPrompt) {
             Button("Cancel",role:.cancel) {}
             Button("Enable"){ p.startLid() }
-        } message: { Text("Disables system sleep globally until stopped, unplugged or Dusk quits. Keep your Mac ventilated. After a power loss, check sleep settings before putting it in a bag.") }
+        } message: { Text("Disables system sleep globally until stopped, unplugged or Awake quits. Keep your Mac ventilated. After a power loss, check sleep settings before putting it in a bag.") }
     }
 }
 

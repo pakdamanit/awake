@@ -1,7 +1,7 @@
 import Foundation
 
 extension Power {
-    // The unprivileged cat exits on EOF, including when Dusk crashes.
+    // The unprivileged cat exits on EOF, including when Awake crashes.
     func stopLid() {
         token?.fileHandleForWriting.closeFile()
         token = nil
